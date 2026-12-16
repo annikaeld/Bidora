@@ -155,10 +155,26 @@ function attachDropdownButtonListener() {
  * @returns {void}
  */
 export function attachDropdownRadioListeners() {
-  document.querySelectorAll('input[name="sortBy"]').forEach((radio) => {
-    radio.addEventListener("change", function () {
-      document.getElementById("dropdownSelectedText").textContent = this.value;
-      document.getElementById("dropdownMenu").classList.add("hidden");
+  const selectedText = document.getElementById("dropdownSelectedText");
+  const dropdownMenu = document.getElementById("dropdownMenu");
+  const dropdownButton = document.getElementById("dropdownDefaultButton");
+
+  const radioButtons = document.querySelectorAll('input[name="sortBy"]');
+
+  function updateSortLabel(radio) {
+    const label = radio.closest("label").textContent.trim();
+    selectedText.textContent = `Sort by: ${label}`;
+  }
+
+  radioButtons.forEach((radio) => {
+    if (radio.checked) {
+      updateSortLabel(radio);
+    }
+
+    radio.addEventListener("change", () => {
+      updateSortLabel(radio);
+      dropdownMenu.classList.add("hidden");
+      dropdownButton.focus();
     });
   });
 }
