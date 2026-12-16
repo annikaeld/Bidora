@@ -1,343 +1,354 @@
 /* Import Google Fonts */
 @import url(https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@100..900&display=swap);
 
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-    --gradient-background: linear-gradient(to bottom, #F7F7FD 0%, #F5F3FF 100%);
-    --gradient-card: linear-gradient(to bottom, #B81BD0, #2563EB);
+  --gradient-background: linear-gradient(to bottom, #f7f7fd 0%, #f5f3ff 100%);
+  --gradient-card: linear-gradient(to bottom, #b81bd0, #2563eb);
 
-    /* Color design*/
-    --color-headlines: #B81BD0;
-    --color-border: #2563EB;
-    --color-text: #1B3069;
-    --color-black-text: #000000;
-    --color-background-accent: #DDD6FE;
-    --color-card-background: #F7F7FD;
-    --color-grey-background: #D9D9D9;
-    --color-cta: #B81BD0;
-    --color-cta-hover: #7E168E;
-    --accent-color: #8B5CF6;
-    --headings-font-family: 'Outfit', sans-serif;
-    --sans-font-family: 'Open Sans', sans-serif;
+  /* Color design*/
+  --color-headlines: #b81bd0;
+  --color-border: #2563eb;
+  --color-text: #1b3069;
+  --color-black-text: #000000;
+  --color-background-accent: #ddd6fe;
+  --color-card-background: #f7f7fd;
+  --color-grey-background: #d9d9d9;
+  --color-cta: #b81bd0;
+  --color-cta-hover: #7e168e;
+  --accent-color: #8b5cf6;
+  --headings-font-family: "Outfit", sans-serif;
+  --sans-font-family: "Open Sans", sans-serif;
 }
 
 /* Typography */
 p {
-    font-family: var(--sans-font-family);
-    color: var(--color-text);
-    @apply text-base;
+  font-family: var(--sans-font-family);
+  color: var(--color-text);
+  @apply text-base;
 }
 
 h1,
 h2,
 h3 {
-    font-family: var(--headings-font-family);
-    font-weight: 700;
+  font-family: var(--headings-font-family);
+  font-weight: 700;
 }
 
 h1 {
-    color: var(--color-headlines);
-    @apply text-2xl;
+  color: var(--color-headlines);
+  @apply text-2xl;
 }
 
 h2,
 h3 {
-    color: var(--color-text);
+  color: var(--color-text);
 }
 
 h2 {
-    @apply text-xl;
+  @apply text-xl;
 }
 
 h3 {
-    @apply text-lg;
+  @apply text-lg;
 }
 
 /* Larger type on md and up */
 @screen md {
-    p {
-        @apply text-lg;
-    }
+  p {
+    @apply text-lg;
+  }
 
-    h1 {
-        @apply text-4xl;
-    }
+  h1 {
+    @apply text-4xl;
+  }
 
-    h2 {
-        @apply text-2xl;
-    }
+  h2 {
+    @apply text-2xl;
+  }
 
-    h3 {
-        @apply text-xl;
-    }
+  h3 {
+    @apply text-xl;
+  }
 }
 
 .border-color-border {
-    border-color: var(--color-headlines);
-    border-style: solid;
+  border-color: var(--color-headlines);
+  border-style: solid;
 }
 
 .heading-color {
-    color: var(--color-headlines);
+  color: var(--color-headlines);
 }
 
 .btn-primary {
-    background: var(--color-headlines);
-    color: white;
+  background: var(--color-headlines);
+  color: white;
 }
 
 .btn-primary:hover {
-    background: var(--color-cta-hover);
+  background: var(--color-cta-hover);
 }
 
 /* Make sign-in style buttons a little wider and center their content consistently */
 .btn-signin {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 8rem;
 }
 
 .border-gradient-stroke {
-    border: 1px solid transparent;
-    border-radius: 0.5rem;
-    /* inner layer (content/bg) then outer gradient for border-box */
-    background-image: linear-gradient(var(--color-card-background), var(--color-card-background)), var(--gradient-card);
-    background-origin: padding-box, border-box;
-    background-clip: padding-box, border-box;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  /* inner layer (content/bg) then outer gradient for border-box */
+  background-image:
+    linear-gradient(var(--color-card-background), var(--color-card-background)),
+    var(--gradient-card);
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
 }
 
 /* Auctions grid layout */
 .auctions-grid {
-    max-width: 1000px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(1, 1fr);
-    grid-auto-rows: 1fr;
-    gap: 1rem;
-    align-items: stretch;
-    padding: 2rem;
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 1rem;
+  align-items: stretch;
+  padding: 2rem;
 }
 
 @screen sm {
-    .auctions-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
+  .auctions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .edit-card {
-    width: 100%;
-    margin-left: auto;
-    margin-right: auto;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* Default (mobile): let the edit card fill available width but respect
    parent padding and avoid overflow. */
 .edit-card {
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 @media (min-width: 768px) {
-    .edit-card {
-        width: 473.55px;
-        margin-left: auto;
-        margin-right: auto;
-    }
+  .edit-card {
+    width: 473.55px;
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
 
 /* Ensure the action buttons on the edit form wrap instead of overlapping
      on narrow screens. Keep them horizontally spaced on wider viewports. */
 #edit-listing-form .form-actions {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
 }
 
 #edit-listing-form .form-actions .create-listing-btn {
-    /* Keep the submit pushed to the end on wide screens, but allow it to
+  /* Keep the submit pushed to the end on wide screens, but allow it to
          appear below the add-image button when wrapped. */
-    margin-left: auto;
+  margin-left: auto;
 }
 
 @screen md {
-    .auctions-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
+  .auctions-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* Auction card styling: transparent background, dark-blue border, rounded corners */
 .auction-element {
-    background: transparent;
-    border: 1px solid var(--color-text);
-    border-radius: 0.5rem;
-    padding: 0.75rem;
-    color: var(--color-text);
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
+  background: transparent;
+  border: 1px solid var(--color-text);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  color: var(--color-text);
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .auction-element:hover,
 .auction-element:focus-within {
-    box-shadow: 0 10px 30px rgba(27, 48, 105, 0.12), 0 4px 12px rgba(27, 48, 105, 0.06);
-    transform: translateY(-4px);
-    background: var(--color-background-accent);
-    transition: box-shadow 220ms ease, transform 220ms ease, background-color 160ms ease;
-    cursor: pointer;
+  box-shadow:
+    0 10px 30px rgba(27, 48, 105, 0.12),
+    0 4px 12px rgba(27, 48, 105, 0.06);
+  transform: translateY(-4px);
+  background: var(--color-background-accent);
+  transition:
+    box-shadow 220ms ease,
+    transform 220ms ease,
+    background-color 160ms ease;
+  cursor: pointer;
 }
 
 /* Ensure the clickable card link fills the card and lays out content in a column
    so .auction-meta { margin-top: auto } can push itself to the bottom. */
-.auction-element>a {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
+.auction-element > a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .auction-image-wrap {
-    width: 100%;
-    height: 200px;
-    /* fixed image area height */
-    overflow: hidden;
-    border-radius: 0.375rem;
-    margin: 0 0 0.5rem 0;
+  width: 100%;
+  height: 200px;
+  /* fixed image area height */
+  overflow: hidden;
+  border-radius: 0.375rem;
+  margin: 0 0 0.5rem 0;
 }
 
 .auction-image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    /* center the focal point of the image inside the container by default */
-    object-position: center center;
-    /* allow per-image overrides via inline style or data attribute by setting
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* center the focal point of the image inside the container by default */
+  object-position: center center;
+  /* allow per-image overrides via inline style or data attribute by setting
        the CSS custom property --object-position, e.g.
        <img style="--object-position:30% 40%;" class="auction-image" ...>
        then use object-position: var(--object-position, center center);
     */
-    object-position: var(--object-position, center center);
+  object-position: var(--object-position, center center);
 }
 
 .auction-meta {
-    margin-top: auto;
-
+  margin-top: auto;
 }
 
 .no-image {
-    width: 100%;
-    height: 200px;
-    background: #eee;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.375rem;
-    color: #666;
+  width: 100%;
+  height: 200px;
+  background: #eee;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  color: #666;
 }
 
 .auction-element p {
-    margin: 0 0 0.35rem 0;
+  margin: 0 0 0.35rem 0;
 }
-
-
 
 /* change the sign-in label to white when the sign-in buttons are hovered.
    Use an explicit `.btn-signin` class so other buttons are unaffected. */
 .btn-signin:hover .menu-sign-in {
-    color: white;
+  color: white;
 }
 
 /* Reduce sign-in button outline & horizontal padding on small widths (<895px)
    so the border and button can shrink and avoid pushing layout. */
 @media (max-width: 895px) {
-    .btn-signin {
-        padding-left: 0.7rem;
-        padding-right: 0.7rem;
-    }
+  .btn-signin {
+    padding-left: 0.7rem;
+    padding-right: 0.7rem;
+  }
 
-    .btn-signin .menu-sign-in {
-        font-size: 0.95rem;
-    }
-
+  .btn-signin .menu-sign-in {
+    font-size: 0.95rem;
+  }
 }
 
 /* Helper to force larger mobile sign-in buttons when desired. */
 .btn-signin-lg {
-    padding-left: 2.5rem !important;
-    /* px-10 */
-    padding-right: 2.5rem !important;
-    /* px-10 */
+  padding-left: 2.5rem !important;
+  /* px-10 */
+  padding-right: 2.5rem !important;
+  /* px-10 */
 }
 
 /* Reusable site container to center page content consistently across pages */
 .site-container {
-    /* Full-width on small screens; keep internal horizontal padding */
-    width: 100%;
-    padding-left: 1rem;
-    padding-right: 1rem;
+  /* Full-width on small screens; keep internal horizontal padding */
+  width: 100%;
+  padding-left: 1rem;
+  padding-right: 1rem;
 }
 
 @screen md {
-    .site-container {
-        /* Constrain and center on medium+ viewports */
-        max-width: 1000px;
-        margin-left: auto;
-        margin-right: auto;
-    }
+  .site-container {
+    /* Constrain and center on medium+ viewports */
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
 
 /* Make the profile row use flex starting at 500px; below that it will stack naturally */
 @media (min-width: 500px) {
-    .profile-row {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        /* matches Tailwind gap-4 */
-    }
+  .profile-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    /* matches Tailwind gap-4 */
+  }
 }
 
 /* Ensure labels in the edit listing form sit above their inputs to avoid
    inline layout that can cause horizontal overflow when many fields are added. */
 #edit-listing-form label {
-    display: block;
-    margin-bottom: 0.25rem;
+  display: block;
+  margin-bottom: 0.25rem;
 }
 
 /* Make the edit listing card slightly wider on desktop so the form
    matches the intended layout (~473px). We keep it fluid on small
    screens and constrain on md+ viewports. */
 @screen md {
-    #post-container {
-        max-width: 520px;
-        /* a little above 473.55 to provide padding */
-        margin-left: auto;
-        margin-right: auto;
-    }
+  #post-container {
+    max-width: 520px;
+    /* a little above 473.55 to provide padding */
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
 
 /* How it Works layout */
 
-#howitworks .text-black.grid .flex>.w-full[class*="max-w-"] {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+#howitworks .text-black.grid .flex > .w-full[class*="max-w-"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
-#howitworks .text-black.grid .flex>.w-full[class*="max-w-"] img {
-    max-width: 100px;
-    /* change this value to control visual size */
-    width: 100%;
-    height: auto;
-    object-fit: contain;
-    display: block;
-    margin-left: auto;
-    margin-right: auto;
+#howitworks .text-black.grid .flex > .w-full[class*="max-w-"] img {
+  max-width: 100px;
+  /* change this value to control visual size */
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Prevent long user-generated content from breaking the layout */
+.auction-element,
+#item-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
