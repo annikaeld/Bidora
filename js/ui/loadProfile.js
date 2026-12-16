@@ -19,6 +19,29 @@ import { createListingHtml } from "./createListingHtml.js";
 import { createWinningsHtml } from "./createWinningsHtml.js";
 import initVanillaNavbar from "./navbar.js";
 
+// Handle broken auction images across all profile tabs
+document.addEventListener(
+  "error",
+  (event) => {
+    const image = event.target;
+
+    if (
+      !(image instanceof HTMLImageElement) ||
+      !image.classList.contains("auction-image")
+    ) {
+      return;
+    }
+
+    const wrapper = image.closest(".auction-image-wrap");
+
+    if (wrapper) {
+      wrapper.className = "no-image";
+      wrapper.textContent = "Image unavailable";
+    }
+  },
+  true,
+);
+
 async function loadProfile() {
   try {
     let profile = await getCurrentProfile();
@@ -75,6 +98,7 @@ async function loadMyListings(profile) {
 async function loadWinnings(profile) {
   try {
     const winningsContainer = document.getElementById("winnings-container");
+
     if (!winningsContainer) return;
     if (!profile || !Array.isArray(profile.wins)) {
       winningsContainer.innerHTML =
@@ -111,34 +135,65 @@ function setupWinningsToggleButton() {
   const listingsBtn = navLinks[0];
   const bidHistoryBtn = navLinks[1];
   const winningsBtn = navLinks[2];
+
   const listingsContainer = document.getElementById("my-listings-container");
   const bidHistoryContainer = document.getElementById("bid-history-container");
   const winningsContainer = document.getElementById("winnings-container");
-  if (listingsBtn && listingsContainer && bidHistoryContainer && winningsContainer) {
+
+  function setActiveTab(activeTab) {
+    navLinks.forEach((link) => {
+      if (link === activeTab) {
+        link.setAttribute("aria-current", "true");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  setActiveTab(listingsBtn);
+
+  if (
+    listingsBtn &&
+    listingsContainer &&
+    bidHistoryContainer &&
+    winningsContainer
+  ) {
     listingsBtn.addEventListener("click", function (e) {
       e.preventDefault();
       showContainer(listingsContainer);
+      setActiveTab(listingsBtn);
       hideContainer(bidHistoryContainer);
       hideContainer(winningsContainer);
-
     });
   }
-  if (bidHistoryBtn && listingsContainer && bidHistoryContainer && winningsContainer) {
+  if (
+    bidHistoryBtn &&
+    listingsContainer &&
+    bidHistoryContainer &&
+    winningsContainer
+  ) {
     bidHistoryBtn.addEventListener("click", async function (e) {
       e.preventDefault();
       const bids = await getBids();
       hideContainer(listingsContainer);
       showContainer(bidHistoryContainer);
+      setActiveTab(bidHistoryBtn);
       hideContainer(winningsContainer);
       renderBids(bids, bidHistoryContainer);
     });
   }
-  if (winningsBtn && listingsContainer && bidHistoryContainer && winningsContainer) {
+  if (
+    winningsBtn &&
+    listingsContainer &&
+    bidHistoryContainer &&
+    winningsContainer
+  ) {
     winningsBtn.addEventListener("click", function (e) {
       e.preventDefault();
       hideContainer(listingsContainer);
       hideContainer(bidHistoryContainer);
       showContainer(winningsContainer);
+      setActiveTab(winningsBtn);
     });
   }
 }

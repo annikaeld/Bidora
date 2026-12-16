@@ -352,3 +352,21 @@ h3 {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* Active profile navigation */
+.flex-row a[aria-current="true"] {
+  background-color: var(--color-background-accent);
+  box-shadow: inset 0 -3px 0 var(--accent-color);
+}
+
+/* Hide number input arrows in the bidding form */
+#bid-amount::-webkit-inner-spin-button,
+#bid-amount::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+#bid-amount {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}

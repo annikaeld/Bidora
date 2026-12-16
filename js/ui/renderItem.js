@@ -22,6 +22,17 @@ export function insertItemImage(item) {
   if (hasMedia) {
     // Show image 0 by default in the main image area
     const mainImg = document.createElement("img");
+    mainImg.addEventListener("error", () => {
+      const fallback = document.createElement("div");
+      fallback.className = "no-image";
+      fallback.textContent = "Image unavailable";
+
+      mainImg.replaceWith(fallback);
+
+      if (thumbnailsContainer) {
+        thumbnailsContainer.innerHTML = "";
+      }
+    });
     mainImg.src = item.data.media[0].url;
     mainImg.alt = item.data.media[0].alt || item.data.title || "Item image";
     mainImg.className = "w-full h-full object-cover";
@@ -35,6 +46,9 @@ export function insertItemImage(item) {
     if (thumbnailsContainer) {
       item.data.media.forEach((media, i) => {
         const thumb = document.createElement("img");
+        thumb.addEventListener("error", () => {
+          thumb.remove();
+        });
         thumb.src = media.url;
         thumb.alt = media.alt || item.data.title || `Thumbnail ${i}`;
         thumb.className =
@@ -130,27 +144,81 @@ export function insertItemText(item) {
     })
     .join("");
 
-  const topOfBidsSectionHtml = `
-    <p>Auction ends in:</p>
-    <p>${escapeHtml(endsIn)}</p>
-    <br />
-    <h2>${bids && bids.length > 0 ? `${Math.max(...bids.map((bid) => bid.amount))} tokens` : "No bids yet"}</h2>`;
-  let bidFormHtml;
-  if (isSellerCurrentUser(seller) || !isLoggedIn()) {
-    bidFormHtml = "";
-  } else {
-    bidFormHtml = `
-    <form id="place-bid-form" class="mt-3 flex items-center gap-2" aria-label="Place a bid">
-      <label for="bid-amount" class="sr-only">Bid amount</label>
-      <input id="bid-amount" name="amount" type="number" min="0" step="1" placeholder="Enter bid" class="px-3 py-2 border rounded-md w-32" />
-      <button id="place-bid-btn" type="submit" class="inline-flex items-center px-3 py-2 rounded-md bg-[var(--color-cta)] text-white hover:bg-[var(--color-cta-hover)]">Place bid</button>
-    </form>`;
-  }
-  let bidsSection = bidsHtml
-    ? `<div class="mt-4"><h3 class="font-semibold">Bids</h3><ul class="mt-2">${bidsHtml}</ul></div>`
-    : `<p class="mt-4 text-sm text-gray-500">No bids yet</p>`;
+  const highestBid = bids.reduce(
+    (best, bid) => (!best || bid.amount > best.amount ? bid : best),
+    null,
+  );
 
-  bidsSection = topOfBidsSectionHtml + bidFormHtml + bidsSection;
+  const minimumBid = Number(highestBid?.amount ?? 0) + 1;
+  const isOpen = Date.parse(endsAt) > Date.now();
+  const canBid = isOpen && isLoggedIn() && !isSellerCurrentUser(seller);
+  const bidder = highestBid?.bidder?.name;
+  const isLeading = canBid && bidder && bidder === load("profile")?.name;
+  const hasWon =
+    !isOpen && isLoggedIn() && bidder && bidder === load("profile")?.name;
+
+  const bidsSection = `
+  <p>${isOpen ? "Auction ends in " + escapeHtml(endsIn) : "Auction closed"}</p>
+
+  <h2 class="mt-4">
+    ${
+      highestBid
+        ? `Highest bid: ${escapeHtml(highestBid.amount)} ${Number(highestBid.amount) === 1 ? "token" : "tokens"}`
+        : "No bids yet"
+    }
+  </h2>
+
+ ${
+   hasWon
+     ? '<p class="mt-2 font-semibold text-green-700">You won this auction!</p>'
+     : isLeading
+       ? '<p class="mt-2 font-semibold text-green-700">You are currently the highest bidder.</p>'
+       : ""
+ }
+
+  ${
+    canBid && !isLeading
+      ? `
+    <form id="place-bid-form" class="mt-4" aria-label="Place a bid">
+      <label for="bid-amount" class="block font-semibold">
+        Your bid
+      </label>
+
+      <p id="bid-hint" class="mb-2 text-sm">
+        Minimum bid: ${minimumBid} ${minimumBid === 1 ? "token" : "tokens"}
+      </p>
+
+      <div class="flex flex-wrap gap-2">
+        <input
+          id="bid-amount"
+          name="amount"
+          type="number"
+          required
+          min="${minimumBid}"
+          step="1"
+          aria-describedby="bid-hint"
+          class="w-32 px-3 py-2 border rounded-md"
+        />
+
+        <button
+          id="place-bid-btn"
+          type="submit"
+          class="px-3 py-2 rounded-md bg-[var(--color-cta)] text-white hover:bg-[var(--color-cta-hover)] disabled:opacity-60"
+        >
+          Place bid
+        </button>
+      </div>
+    </form>`
+      : ""
+  }
+
+  ${
+    bidsHtml
+      ? `<h3 class="mt-4">Bids</h3>
+         <ul class="mt-2">${bidsHtml}</ul>`
+      : ""
+  }
+`;
 
   // Render main item html.
   container.innerHTML = html;
@@ -168,34 +236,46 @@ export function insertItemText(item) {
    */
   function renderBiddingContainer() {
     biddingContainer.innerHTML = bidsSection;
-    // Add event listener for place bid form
-    const placeBidForm = document.getElementById("place-bid-form");
-    if (placeBidForm) {
-      placeBidForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const amountInput = document.getElementById("bid-amount");
-        const amount = amountInput ? Number(amountInput.value) : 0;
-        if (!amount || amount <= 0) {
-          displayMessage("Invalid Bid", "Please enter a valid bid amount.");
+
+    const form = document.getElementById("place-bid-form");
+    if (!form) return;
+
+    const input = document.getElementById("bid-amount");
+    const button = document.getElementById("place-bid-btn");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (button.disabled || !form.reportValidity()) return;
+
+      if (Date.parse(endsAt) <= Date.now()) {
+        form.textContent = "This auction has ended.";
+        return;
+      }
+
+      const amount = input.valueAsNumber;
+
+      button.disabled = true;
+      button.textContent = "Placing bid…";
+      input.readOnly = true;
+
+      try {
+        const { placeBid } = await import("../api/item.js");
+        const result = await placeBid(item.data.id, amount);
+
+        if (result) {
+          window.location.reload();
           return;
         }
-        try {
-          const { placeBid } = await import("../api/item.js");
-          const listingId = item?.data?.id;
-          if (!listingId) {
-            displayMessage("Error", "Listing ID not found.");
-            return;
-          }
-          var result = await placeBid(listingId, amount);
-          if (result) {
-            window.location.reload();
-          }
-        } catch (err) {
-          console.error(err);
-          displayMessage("Error placing bid. See console for details.");
-        }
-      });
-    }
+      } catch (error) {
+        console.error(error);
+        displayMessage("Error", "Could not place your bid. Please try again.");
+      }
+
+      button.disabled = false;
+      button.textContent = "Place bid";
+      input.readOnly = false;
+    });
   }
 
   /**
@@ -217,7 +297,7 @@ export function insertItemText(item) {
       btn.addEventListener("click", async () => {
         const confirmed = await confirmModal(
           "Confirm delete",
-          "Are you sure you want to delete this listing?\nThis action cannot be undone."
+          "Are you sure you want to delete this listing?\nThis action cannot be undone.",
         );
         if (!confirmed) return;
         try {
@@ -231,7 +311,7 @@ export function insertItemText(item) {
           console.error(err);
           displayMessage(
             "Error",
-            "Error deleting listing. See console for details."
+            "Error deleting listing. See console for details.",
           );
         }
       });

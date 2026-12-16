@@ -1,9 +1,4 @@
-import {
-  API_BASE,
-  API_LISTINGS,
-  API_AUCTION,
-  API_SEARCH,
-} from "./constants.js";
+import { API_BASE, API_LISTINGS, API_AUCTION } from "./constants.js";
 import { authFetch } from "./fetch.js";
 import { displayMessage } from "../ui/displayMessage.js";
 
@@ -14,7 +9,6 @@ import { displayMessage } from "../ui/displayMessage.js";
  * @returns {Promise<object|null>} The API response data or null on error.
  */
 export async function placeBid(id, amount) {
-  
   if (!id || typeof amount !== "number" || amount <= 0) {
     displayMessage("placeBid: Invalid id or amount", id, amount);
     return null;
@@ -33,7 +27,7 @@ export async function placeBid(id, amount) {
     if (!response.ok) {
       const errorBody = await response.json();
       const errors = errorBody.errors || [];
-      const errorMessages = errors.map(err => err.message).join("; ");
+      const errorMessages = errors.map((err) => err.message).join("; ");
       displayMessage("Failed to place bid.", errorMessages);
       return null;
     } else {
@@ -53,50 +47,61 @@ export async function placeBid(id, amount) {
  * @param {string|null} sortBy - The sort/filter type (e.g., 'title', 'tag', etc), or null for all.
  * @returns {Promise<Array>} Array of items/listings from the API.
  */
-export async function itemsFromApi(searchFor, sortBy) {
-  const searchUrlPart = (searchFor === "") ? "" : API_SEARCH;
-  let url = `${API_BASE}${API_AUCTION}${API_LISTINGS}${searchUrlPart}?_seller=true&_bids=true&_active=true`;
-  if (searchFor) {
-    url += `&q=${encodeURIComponent(searchFor)}`;
-  }
-  let sortOrderPart = "asc";
-  if (sortBy === "Ends at") {
-    sortBy = "endsAt";
-    sortOrderPart = "&sortOrder=asc";
-  }
-  else if (sortBy === "Created") {
-    sortBy = "created";
-    sortOrderPart = "&sortOrder=desc";
-  }
-  url += `&sort=${encodeURIComponent(sortBy)}${sortOrderPart}`;
+/**
+ * Fetches active auctions and filters them locally
+ * by title and description.
+ */
+export async function itemsFromApi(searchFor = "", sortBy) {
+  const query = searchFor.trim().toLowerCase();
+  const matches = [];
 
-  const response = await authFetch(url);
-  if (!response) {
-    return [];
-  }
-  if (!response.ok) {
-    console.error(
-      "itemsFromApi: Failed to fetch items",
-      response.status,
-      response.statusText
-    );
-    displayMessage(
-      "Error fetching items",
-      `${response.status} ${response.statusText}`
-    );
-    return [];
-  }
-  try {
-    let data = await response.json();
-    if (searchFor) {
-      data = await filterActiveItems(data);
+  const sort = sortBy === "Ends at" ? "endsAt" : "created";
+  const sortOrder = sortBy === "Ends at" ? "asc" : "desc";
+
+  let page = 1;
+
+  do {
+    const url =
+      `${API_BASE}${API_AUCTION}${API_LISTINGS}` +
+      `?_seller=true&_bids=true&_active=true` +
+      `&sort=${sort}&sortOrder=${sortOrder}` +
+      `&limit=100&page=${page}`;
+
+    const response = await authFetch(url);
+
+    if (!response) {
+      displayMessage("Error fetching items", "No response from API");
+      return [];
     }
-    return data;
-  } catch (e) {
-    console.error("itemsFromApi: Error parsing items JSON", e);
-    displayMessage("Error", "Unexpected response format from API");
-    return [];
-  }
+
+    if (!response.ok) {
+      console.error(
+        "itemsFromApi: Failed to fetch items",
+        response.status,
+        response.statusText,
+      );
+      return [];
+    }
+
+    try {
+      const { data, meta } = await response.json();
+
+      const filtered = data.filter(({ title, description }) =>
+        [title, description].some((value) =>
+          value?.toLowerCase().includes(query),
+        ),
+      );
+
+      matches.push(...filtered);
+      page = meta?.nextPage;
+    } catch (error) {
+      console.error("itemsFromApi: Error parsing items JSON", error);
+      displayMessage("Error", "Unexpected response format from API");
+      return [];
+    }
+  } while (page);
+
+  return { data: matches };
 }
 /**
  * Fetch a single listing/item by id from the API.
@@ -111,7 +116,7 @@ export async function itemFromApi(id) {
     console.error("Failed to fetch item", response.status, response.statusText);
     displayMessage(
       "Error fetching item",
-      `${response.status} ${response.statusText}`
+      `${response.status} ${response.statusText}`,
     );
     return null;
   }
@@ -126,7 +131,7 @@ export async function itemFromApi(id) {
 
 export function filterActiveItems(items) {
   const now = new Date();
-  var filteredItems = items.data.filter(item => {
+  var filteredItems = items.data.filter((item) => {
     if (!item.endsAt) return true; // keep if no endsAt
     const endsAtDate = new Date(item.endsAt);
     return endsAtDate.getTime() > now.getTime();
