@@ -9,34 +9,39 @@ import { displayMessage } from "../ui/displayMessage.js";
  * @returns {Promise<object|null>} The API response data or null on error.
  */
 export async function placeBid(id, amount) {
-  if (!id || typeof amount !== "number" || amount <= 0) {
-    displayMessage("placeBid: Invalid id or amount", id, amount);
+  if (!id || !Number.isSafeInteger(amount) || amount <= 0) {
+    await displayMessage("Invalid bid", "Choose a listing and enter a positive whole number.");
     return null;
   }
+
   const url = `${API_BASE}${API_AUCTION}${API_LISTINGS}/${id}/bids`;
+  let response;
   try {
-    const response = await authFetch(url, {
+    response = await authFetch(url, {
       method: "POST",
       body: JSON.stringify({ amount }),
     });
-    if (!response) {
-      console.error("placeBid: No response from API");
-      displayMessage("Response expected", "No response from API");
-      return null;
-    }
-    if (!response.ok) {
-      const errorBody = await response.json();
-      const errors = errorBody.errors || [];
-      const errorMessages = errors.map((err) => err.message).join("; ");
-      displayMessage("Failed to place bid.", errorMessages);
-      return null;
-    } else {
-      const data = await response.json();
-      return data;
-    }
-  } catch (e) {
-    console.error("placeBid: Error placing bid", e);
-    displayMessage("Error", e.message);
+  } catch {
+    // authFetch has already shown the network error.
+    return null;
+  }
+
+  if (!response) {
+    await displayMessage("Listing not found", "This listing is no longer available.");
+    return null;
+  }
+
+  // authFetch has already read and displayed the API error.
+  if (!response.ok) return null;
+
+  try {
+    return await response.json();
+  } catch (error) {
+    console.error("Could not read bid confirmation", error);
+    await displayMessage(
+      "Bid status unknown",
+      "Refresh the listing to check your bid before trying again.",
+    );
     return null;
   }
 }

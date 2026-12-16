@@ -125,6 +125,7 @@ export function createBaseModal(options = {}, createNodes) {
     }
     if (lastOpener && typeof lastOpener.focus === "function")
       lastOpener.focus();
+    options.onClose?.();
   }
 
   return { openModal, close };

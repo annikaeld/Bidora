@@ -1,3 +1,4 @@
+import { escapeHtml } from "../utils/escapeHtml.js";
 import { load } from "../storage/load.js";
 import { deleteListing } from "../api/auctions.js";
 import { displayMessage } from "./displayMessage.js";
@@ -259,22 +260,25 @@ export function insertItemText(item) {
       button.textContent = "Placing bid…";
       input.readOnly = true;
 
+      let reloading = false;
       try {
         const { placeBid } = await import("../api/item.js");
         const result = await placeBid(item.data.id, amount);
 
         if (result) {
           window.location.reload();
-          return;
+          reloading = true;
         }
       } catch (error) {
         console.error(error);
-        displayMessage("Error", "Could not place your bid. Please try again.");
+        await displayMessage("Error", "Could not place your bid. Please try again.");
+      } finally {
+        if (!reloading) {
+          button.disabled = false;
+          button.textContent = "Place bid";
+          input.readOnly = false;
+        }
       }
-
-      button.disabled = false;
-      button.textContent = "Place bid";
-      input.readOnly = false;
     });
   }
 
@@ -317,16 +321,6 @@ export function insertItemText(item) {
       });
     }
   }
-}
-
-function escapeHtml(str) {
-  if (!str) return "";
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
 }
 
 function formatAge(isoDate) {

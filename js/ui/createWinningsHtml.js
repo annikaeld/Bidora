@@ -1,3 +1,4 @@
+import { escapeHtml } from "../utils/escapeHtml.js";
 import { formatTimeLeft } from "./formatTimeLeft.js";
 // createWinningsHtml.js
 
@@ -19,11 +20,11 @@ export function createWinningsHtml(win) {
 
   return `
     <div class="auction-element">
-      <a href="/auctions/listing.html?id=${win.id}" class="block h-full no-underline text-inherit">
-        <div class="auction-image-wrap"><img src="${imageUrl}" alt="${imageAlt}" class="auction-image"></div>
-        <h3 class="mt-2">${title}</h3>
+      <a href="/auctions/listing.html?id=${encodeURIComponent(win.id)}" class="block h-full no-underline text-inherit">
+        <div class="auction-image-wrap"><img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(imageAlt)}" class="auction-image"></div>
+        <h3 class="mt-2">${escapeHtml(title)}</h3>
         <div class="auction-meta">
-          <p><small>${description}</small></p>
+          <p><small>${escapeHtml(description)}</small></p>
           <p><small>Ends in: ${endsAt ? formatTimeLeft(endsAt) : "-"}</small></p>
         </div>
       </a>

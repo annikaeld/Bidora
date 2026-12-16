@@ -70,7 +70,12 @@ async function setElementContent(elementId, value) {
 async function setAvatar(avatar) {
   const avatarContainer = document.getElementById("avatar-container");
   if (avatarContainer) {
-    avatarContainer.innerHTML = `<img src="${avatar.url}" alt="${avatar.alt}"/>`;
+    avatarContainer.replaceChildren();
+    if (!avatar?.url) return;
+    const image = document.createElement("img");
+    image.src = avatar.url;
+    image.alt = avatar.alt || "";
+    avatarContainer.appendChild(image);
   }
 }
 

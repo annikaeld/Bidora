@@ -1,3 +1,4 @@
+import { escapeHtml } from "../utils/escapeHtml.js";
 export function renderBids(bids, container) {
   if (!container) return;
     if (!Array.isArray(bids) || bids.length === 0) {
@@ -16,7 +17,7 @@ export function renderBids(bids, container) {
     const listingId = listing.id || listing._id || listing.uuid || listing._uuid || "";
     const detailsUrl = listingId ? `/auctions/listing.html?id=${encodeURIComponent(listingId)}` : "/auctions/listing.html";
     const imgTag = imgUrl
-      ? `<div class="auction-image-wrap"><img src="${imgUrl}" alt="${imgAlt.replace(/"/g, '&quot;')}" class="auction-image"/></div>`
+      ? `<div class="auction-image-wrap"><img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(imgAlt)}" class="auction-image"/></div>`
       : `<div class="no-image">No Image</div>`;
     const amount = bid.amount || bid.value || "";
     const created = bid.created ? new Date(bid.created).toLocaleString() : "";
@@ -24,11 +25,11 @@ export function renderBids(bids, container) {
       <div class="auction-element">
         <a href="${detailsUrl}" class="block h-full no-underline text-inherit">
           ${imgTag}
-          <h3 class="mt-2">${title}</h3>
+          <h3 class="mt-2">${escapeHtml(title)}</h3>
           <div class="auction-meta">
-            <p><small>${description}</small></p>
+            <p><small>${escapeHtml(description)}</small></p>
             <p><small>Ends: ${endsAt}</small></p>
-            <p><small>Bid: <strong>${amount}</strong></small></p>
+            <p><small>Bid: <strong>${escapeHtml(amount)}</strong></small></p>
             <p><small class="text-xs text-gray-500">Placed: ${created}</small></p>
           </div>
         </a>

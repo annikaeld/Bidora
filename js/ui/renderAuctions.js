@@ -1,3 +1,4 @@
+import { escapeHtml } from "../utils/escapeHtml.js";
 // Helper to format time left as 'X days Y hours Z minutes'
 function formatTimeLeft(endTime) {
   const now = new Date();
@@ -47,15 +48,13 @@ export async function renderAuctions(auctions) {
       auctionElement.innerHTML = /* HTML */ `
         <a href="${detailsUrl}" class="block h-full no-underline text-inherit">
           ${imgTag}
-          <h3 class="mt-2">${auction.title}</h3>
+          <h3 class="mt-2">${escapeHtml(auction.title)}</h3>
           <div class="auction-meta">
             <p><small>Ends in: ${formatTimeLeft(auction.endsAt)}</small></p>
             <p>
               <small
                 >Bids:
-                ${auction._Count ||
-                (auction._count && auction._count.bids) ||
-                0}</small
+                ${escapeHtml(auction._Count || auction._count?.bids || 0)}</small
               >
             </p>
             <h3 class="text-end">
