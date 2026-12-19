@@ -1,6 +1,6 @@
 # Bidora
 
-[![Bidora auction platform](./public/img/bidora-screenshot.png)](https://bidora.netlify.app/)
+[![Bidora homepage](./public/img/bidora-screenshot.webp)](https://bidora.netlify.app/)
 
 An online auction platform where users can discover, list and bid on items.
 
